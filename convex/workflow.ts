@@ -75,12 +75,18 @@ export const proofStart = internalAction({
     itemKey: v.string(),
     runId: v.string(),
     revisionId: v.string(),
+    earlierRevisionIds: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const store = new InMemoryStore();
     const engine = createDecisionEngine(store);
     const run = await engine.workflow.createRun({ runId: args.runId });
-    const result = await run.start({ inputData: { revisionId: args.revisionId } });
+    const result = await run.start({
+      inputData: {
+        revisionId: args.revisionId,
+        earlierRevisionIds: args.earlierRevisionIds,
+      },
+    });
     const snapshot = await readSnapshot(store, args.runId);
     if (!snapshot) throw new Error("CHECKPOINT_MISSING_AFTER_START");
     assertSafeSnapshot(snapshot, args.runId);
@@ -163,6 +169,7 @@ export const proofReview = internalAction({
     runId: v.string(),
     revisionId: v.string(),
     expectedVersion: v.number(),
+    choice: v.optional(v.union(v.literal("current_yes"), v.literal("decline"))),
   },
   handler: async (ctx, args) => {
     const checkpoint = (await ctx.runQuery(internal.checkpoints.load, {
@@ -183,7 +190,7 @@ export const proofReview = internalAction({
     const run = await engine.workflow.createRun({ runId: args.runId });
     const result = await run.resume({
       step: REVIEW_STEP,
-      resumeData: { choice: "current_yes" as const, revisionId: args.revisionId },
+      resumeData: { choice: args.choice ?? ("current_yes" as const), revisionId: args.revisionId },
     });
     const snapshot = await readSnapshot(store, args.runId);
     if (!snapshot) throw new Error("CHECKPOINT_MISSING_AFTER_REVIEW");
@@ -196,6 +203,7 @@ export const proofReview = internalAction({
         pid: process.pid,
         resultStatus: result.status,
         version: saved.version,
+        choice: args.choice ?? "current_yes",
         ...meta,
       };
     } catch (error) {

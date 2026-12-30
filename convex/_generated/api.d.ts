@@ -9,6 +9,9 @@
  */
 
 import type * as checkpoints from "../checkpoints.js";
+import type * as commands from "../commands.js";
+import type * as decisions from "../decisions.js";
+import type * as http from "../http.js";
 import type * as lib_turn from "../lib/turn.js";
 import type * as workflow from "../workflow.js";
 
@@ -20,6 +23,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   checkpoints: typeof checkpoints;
+  commands: typeof commands;
+  decisions: typeof decisions;
+  http: typeof http;
   "lib/turn": typeof lib_turn;
   workflow: typeof workflow;
 }>;
@@ -50,4 +56,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
+};

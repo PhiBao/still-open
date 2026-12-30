@@ -30,6 +30,13 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly APP_ORIGIN: string | undefined;
+  readonly BUILD_REVISION: string | undefined;
+  readonly DEEPGRAM_API_KEY: string | undefined;
+  readonly SPEECH_BUDGET_MICRO_USD: string | undefined;
+  readonly SPEECH_ENABLED: string | undefined;
+  readonly SPEECH_MAX_MICRO_USD_PER_REQUEST: string | undefined;
+  readonly SPEECH_MAX_SECONDS: string | undefined;
 };
 
 /**

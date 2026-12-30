@@ -9,11 +9,11 @@ import {
   restoreStore,
 } from "../convex/lib/turn";
 
-async function startSuspended(runId: string, revisionId: string) {
+async function startSuspended(runId: string, revisionId: string, earlierRevisionIds?: string[]) {
   const store = new InMemoryStore();
   const engine = createDecisionEngine(store);
   const run = await engine.workflow.createRun({ runId });
-  const result = await run.start({ inputData: { revisionId } });
+  const result = await run.start({ inputData: { revisionId, earlierRevisionIds } });
   expect(result.status).toBe("suspended");
   const snapshot = await readSnapshot(store, runId);
   expect(snapshot).not.toBeNull();
@@ -23,7 +23,7 @@ async function startSuspended(runId: string, revisionId: string) {
 describe("Still Open's Mastra human-decision workflow", () => {
   it("suspends, restores in a fresh store, and requires a fresh answer after an old reply", async () => {
     const runId = "unit-historical";
-    const firstSnapshot = await startSuspended(runId, "revision-1");
+    const firstSnapshot = await startSuspended(runId, "revision-2", ["revision-1"]);
     expect(firstSnapshot.suspendedPaths).toEqual({ [REPLY_STEP]: [0] });
 
     const restored = await restoreStore(runId, firstSnapshot);

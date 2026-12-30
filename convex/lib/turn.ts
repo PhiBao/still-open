@@ -12,6 +12,7 @@ export const MAX_SNAPSHOT_BYTES = 64 * 1024;
 
 const decisionInputSchema = z.object({
   revisionId: z.string().min(1),
+  earlierRevisionIds: z.array(z.string().min(1)).optional(),
 });
 
 const replyResumeSchema = z.object({
@@ -27,6 +28,7 @@ const reviewResumeSchema = z.object({
 const replyResultSchema = z.object({
   status: z.enum(["current_yes", "decline", "review_change"]),
   revisionId: z.string().min(1),
+  replyRevisionId: z.string().min(1),
 });
 
 const decisionResultSchema = z.object({
@@ -42,13 +44,25 @@ const awaitReplyStep = createStep({
   outputSchema: replyResultSchema,
   execute: async ({ inputData, resumeData, suspend }) => {
     if (!resumeData) return await suspend({ need: "reply" });
+    if (resumeData.kind === "historical_yes") {
+      const earlier = inputData.earlierRevisionIds ?? [];
+      if (resumeData.revisionId === inputData.revisionId || !earlier.includes(resumeData.revisionId)) {
+        throw new Error("STALE_WORKFLOW_REVISION");
+      }
+      return {
+        status: "review_change" as const,
+        revisionId: inputData.revisionId,
+        replyRevisionId: resumeData.revisionId,
+      };
+    }
     if (resumeData.revisionId !== inputData.revisionId) {
       throw new Error("STALE_WORKFLOW_REVISION");
     }
-    if (resumeData.kind === "historical_yes") {
-      return { status: "review_change" as const, revisionId: inputData.revisionId };
-    }
-    return { status: resumeData.kind, revisionId: inputData.revisionId };
+    return {
+      status: resumeData.kind,
+      revisionId: inputData.revisionId,
+      replyRevisionId: resumeData.revisionId,
+    };
   },
 });
 
@@ -63,8 +77,8 @@ const reviewChangeStep = createStep({
       return { status: inputData.status, revisionId: inputData.revisionId };
     }
     if (!resumeData) return await suspend({ need: "review-change" });
-    if (resumeData.revisionId === inputData.revisionId) {
-      throw new Error("REVIEW_NEEDS_NEW_REVISION");
+    if (resumeData.revisionId !== inputData.revisionId) {
+      throw new Error("REVIEW_NEEDS_CURRENT_REVISION");
     }
     return { status: resumeData.choice, revisionId: resumeData.revisionId };
   },

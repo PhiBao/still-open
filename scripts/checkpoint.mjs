@@ -137,7 +137,8 @@ try {
     observations.phases.start = runConvex("workflow:proofStart", {
       itemKey,
       runId,
-      revisionId: "revision-1",
+      revisionId: "revision-2",
+      earlierRevisionIds: ["revision-1"],
     });
   } finally {
     await stopBackend(backend);
@@ -205,14 +206,16 @@ try {
     const first = runConvexAsync("workflow:proofReview", {
       itemKey,
       runId,
-      revisionId: "revision-2a",
+      revisionId: "revision-2",
       expectedVersion: 2,
+      choice: "current_yes",
     });
     const second = runConvexAsync("workflow:proofReview", {
       itemKey,
       runId,
-      revisionId: "revision-2b",
+      revisionId: "revision-2",
       expectedVersion: 2,
+      choice: "decline",
     });
     const settled = await Promise.allSettled([first, second]);
     return settled.map((entry) =>
@@ -255,8 +258,9 @@ try {
     raceRejected.length === 1 &&
     observations.phases.final.version === 3 &&
     observations.phases.final.status === "success" &&
-    result?.status === "current_yes" &&
-    (result?.revisionId === "revision-2a" || result?.revisionId === "revision-2b");
+    result?.revisionId === "revision-2" &&
+    (result?.status === "current_yes" || result?.status === "decline") &&
+    result?.status === raceCommitted[0]?.choice;
   observations.checks.freshProcesses =
     new Set([
       observations.phases.start.pid,

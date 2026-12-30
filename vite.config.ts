@@ -12,5 +12,11 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    proxy: {
+      "/api": {
+        target: process.env.LOCAL_CONVEX_SITE_URL ?? "http://127.0.0.1:3211",
+        changeOrigin: false,
+      },
+    },
   },
 });

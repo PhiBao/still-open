@@ -12,7 +12,9 @@ import type * as checkpoints from "../checkpoints.js";
 import type * as commands from "../commands.js";
 import type * as decisions from "../decisions.js";
 import type * as http from "../http.js";
+import type * as inspect from "../inspect.js";
 import type * as lib_turn from "../lib/turn.js";
+import type * as speech from "../speech.js";
 import type * as workflow from "../workflow.js";
 
 import type {
@@ -26,7 +28,9 @@ declare const fullApi: ApiFromModules<{
   commands: typeof commands;
   decisions: typeof decisions;
   http: typeof http;
+  inspect: typeof inspect;
   "lib/turn": typeof lib_turn;
+  speech: typeof speech;
   workflow: typeof workflow;
 }>;
 

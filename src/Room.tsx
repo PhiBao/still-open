@@ -232,7 +232,7 @@ export function Room({ view, busy, connection, notice, send, onRefresh, onRetry,
           ),
         )}
         {effectiveRole === "organizer" && nextSlot !== undefined && !view.wait ? (
-          <NewItemForm key={nextSlot} slot={nextSlot} role={effectiveRole} busy={busy} send={send} />
+          <NewItemForm key={nextSlot} slot={nextSlot} locator={view.locator} role={effectiveRole} busy={busy} send={send} />
         ) : null}
         {effectiveRole === "organizer" && view.items.length >= 2 ? (
           <p className="quiet">This exercise has both shift rows. Change one or end the exercise below.</p>

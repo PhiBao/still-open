@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ApiResult, CommandRequest, CommandResponse, RevisionSource, Role } from "../shared/types";
+import { SpeechCapture } from "./SpeechCapture";
 
 type SendCommand = (
   command: Omit<CommandRequest, "locator" | "requestId">,
@@ -7,12 +8,13 @@ type SendCommand = (
 
 interface NewItemFormProps {
   slot: number;
+  locator: string;
   role: Role;
   busy: boolean;
   send: SendCommand;
 }
 
-export function NewItemForm({ slot, role, busy, send }: NewItemFormProps) {
+export function NewItemForm({ slot, locator, role, busy, send }: NewItemFormProps) {
   const [label, setLabel] = useState("");
   const [text, setText] = useState("");
   const [source, setSource] = useState<RevisionSource>("typed");
@@ -72,6 +74,14 @@ export function NewItemForm({ slot, role, busy, send }: NewItemFormProps) {
       <p className="quiet">
         Type the exact wording the volunteer should answer. The question is saved as request 1.
       </p>
+      <SpeechCapture
+        locator={locator}
+        role={role}
+        onText={(transcript) => {
+          setText(transcript);
+          setSource("speech");
+        }}
+      />
       {localError ? (
         <p className="form-error" role="alert">
           {localError}

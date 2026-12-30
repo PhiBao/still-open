@@ -1117,6 +1117,88 @@ export const commitReply = internalMutation({
   },
 });
 
+export const reserveSpeech = internalMutation({
+  args: {
+    sessionDigest: v.string(),
+    locator: v.string(),
+    role: v.optional(roleValidator),
+    enabled: v.boolean(),
+    budgetMicroUsd: v.number(),
+    requestMicroUsd: v.number(),
+    perMinute: v.number(),
+    now: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const actor = await resolveActorDb(ctx.db, args.sessionDigest, args.locator, args.now, args.role);
+    if (!actor.ok) return actor;
+    if (actor.role !== "organizer") {
+      return fail("forbidden", "Only the organizer can record a proposal.");
+    }
+    if (!args.enabled) {
+      return fail("speech-disabled", "Voice transcription is not enabled. Type the question instead.");
+    }
+    if (
+      !Number.isFinite(args.budgetMicroUsd) ||
+      !Number.isFinite(args.requestMicroUsd) ||
+      args.budgetMicroUsd <= 0 ||
+      args.requestMicroUsd <= 0 ||
+      !Number.isInteger(args.perMinute) ||
+      args.perMinute < 1
+    ) {
+      return fail("speech-disabled", "Voice transcription is not enabled. Type the question instead.");
+    }
+    const rateKey = `speech-rate:${actor.session._id}`;
+    const budgetKey = "speech-budget";
+    const rate = await ctx.db
+      .query("limits")
+      .withIndex("by_key", (q) => q.eq("key", rateKey))
+      .unique();
+    const budget = await ctx.db
+      .query("limits")
+      .withIndex("by_key", (q) => q.eq("key", budgetKey))
+      .unique();
+    const withinWindow = !!rate && args.now - rate.windowStart < 60_000;
+    const count = withinWindow ? rate.count : 0;
+    if (count >= args.perMinute) {
+      return fail("speech-rate", "Please wait a minute before recording another question.");
+    }
+    const reserved = budget?.reservedMicroUsd ?? 0;
+    if (reserved + args.requestMicroUsd > args.budgetMicroUsd) {
+      return fail("speech-budget", "Voice transcription has reached its usage limit. Type the question instead.");
+    }
+    if (rate) {
+      await ctx.db.patch("limits", rate._id, {
+        count: count + 1,
+        windowStart: withinWindow ? rate.windowStart : args.now,
+        updatedAt: args.now,
+      });
+    } else {
+      await ctx.db.insert("limits", {
+        key: rateKey,
+        count: 1,
+        windowStart: args.now,
+        reservedMicroUsd: 0,
+        updatedAt: args.now,
+      });
+    }
+    if (budget) {
+      await ctx.db.patch("limits", budget._id, {
+        reservedMicroUsd: reserved + args.requestMicroUsd,
+        updatedAt: args.now,
+      });
+    } else {
+      await ctx.db.insert("limits", {
+        key: budgetKey,
+        count: 0,
+        windowStart: args.now,
+        reservedMicroUsd: args.requestMicroUsd,
+        updatedAt: args.now,
+      });
+    }
+    return { ok: true as const };
+  },
+});
+
 export const endRoom = internalMutation({
   args: { sessionDigest: v.string(), locator: v.string(), now: v.number() },
   handler: async (ctx, args) => {

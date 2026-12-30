@@ -15,7 +15,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "convex:dev": "convex dev --once --typecheck enable",
     "proof:checkpoint": "node scripts/checkpoint.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "verify:roster": "node scripts/verify-roster.mjs"
   },
   "dependencies": {
     "@convex-dev/static-hosting": "0.2.2",

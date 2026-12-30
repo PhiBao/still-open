@@ -180,4 +180,12 @@ export default defineSchema({
   })
     .index("by_actor_request", ["actorSession", "requestId"])
     .index("by_room", ["roomId"]),
+
+  limits: defineTable({
+    key: v.string(),
+    count: v.number(),
+    windowStart: v.number(),
+    reservedMicroUsd: v.number(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
 });

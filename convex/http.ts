@@ -3,6 +3,7 @@ import { httpRouter } from "convex/server";
 import { components, internal } from "./_generated/api";
 import { env, httpAction } from "./_generated/server";
 import type { ApiError } from "../shared/types";
+import { WAV_MAX_DATA_BYTES, validateWav16k } from "../shared/wav";
 
 const http = httpRouter();
 const COOKIE_SECURE = "__Host-stillopen";
@@ -13,6 +14,7 @@ const ROOM_LIFETIME_SHARED_MS = 72 * 60 * 60 * 1000;
 const ROOM_LIFETIME_PRACTICE_MS = 24 * 60 * 60 * 1000;
 const MAX_JSON_BODY = 16 * 1024;
 const CLIENT_HEADER = "x-still-open-client";
+const MAX_SPEECH_BODY = WAV_MAX_DATA_BYTES + 2048;
 
 type JsonObject = Record<string, unknown>;
 
@@ -25,6 +27,9 @@ function statusFor(code: string): number {
   if (code === "forbidden" || code === "already-organizer") return 403;
   if (code === "not-found" || code === "item-not-found" || code === "revision-not-found") return 404;
   if (code === "expired" || code === "ended" || code === "invite-expired") return 410;
+  if (code === "speech-rate" || code === "speech-budget") return 429;
+  if (code === "speech-disabled") return 503;
+  if (code === "speech-provider") return 502;
   if (
     code === "stale-revision" ||
     code === "stale-response" ||
@@ -179,6 +184,19 @@ function isApiError(value: unknown): value is ApiError {
   return !!value && typeof value === "object" && "code" in value && "message" in value;
 }
 
+function speechConfig() {
+  const budgetMicroUsd = Number(env.SPEECH_BUDGET_MICRO_USD ?? "0");
+  const requestMicroUsd = Number(env.SPEECH_MAX_MICRO_USD_PER_REQUEST ?? "0");
+  const enabled =
+    env.SPEECH_ENABLED === "true" &&
+    !!env.DEEPGRAM_API_KEY &&
+    Number.isFinite(budgetMicroUsd) &&
+    budgetMicroUsd > 0 &&
+    Number.isFinite(requestMicroUsd) &&
+    requestMicroUsd > 0;
+  return { enabled, budgetMicroUsd, requestMicroUsd };
+}
+
 http.route({
   path: "/api/health",
   method: "GET",
@@ -187,8 +205,61 @@ http.route({
       ok: true,
       service: "still-open",
       revision: env.BUILD_REVISION ?? "unknown",
-      speechEnabled: env.SPEECH_ENABLED === "true",
+      speechEnabled: speechConfig().enabled,
     });
+  }),
+});
+
+http.route({
+  path: "/api/speech",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    if (!isTrustedWrite(request)) return errorResponse(fail("origin", "This request is not from Still Open."));
+    const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
+    if (!contentType.startsWith("audio/wav")) {
+      return errorResponse(fail("content-type", "Send a 16 kHz WAV recording."));
+    }
+    const locator = request.headers.get("x-still-open-locator");
+    const role = request.headers.get("x-still-open-role");
+    if (!locator || locator.length > 120) return errorResponse(fail("invalid-request", "Missing roster identifier."));
+    if (role !== "organizer" && role !== "volunteer") {
+      return errorResponse(fail("invalid-role", "Invalid role."));
+    }
+    const token = getSessionToken(request);
+    if (!token) return errorResponse(fail("session-missing", "Open this roster in the browser where you joined."));
+    const declared = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(declared) && declared > MAX_SPEECH_BODY) {
+      return errorResponse(fail("speech-too-long", "Keep each spoken question to 20 seconds or less."));
+    }
+    const audio = await request.arrayBuffer();
+    if (audio.byteLength > MAX_SPEECH_BODY) {
+      return errorResponse(fail("speech-too-long", "Keep each spoken question to 20 seconds or less."));
+    }
+    const valid = validateWav16k(audio);
+    if (!valid.ok) return errorResponse(fail("speech-invalid", valid.message));
+    const config = speechConfig();
+    if (!config.enabled) {
+      return errorResponse(fail("speech-disabled", "Voice transcription is not enabled. Type the question instead."));
+    }
+    const now = Date.now();
+    const sessionDigest = await digest(token);
+    const reserved = await ctx.runMutation(internal.decisions.reserveSpeech, {
+      sessionDigest,
+      locator,
+      role,
+      enabled: config.enabled,
+      budgetMicroUsd: config.budgetMicroUsd,
+      requestMicroUsd: config.requestMicroUsd,
+      perMinute: 5,
+      now,
+    });
+    if (!reserved.ok) return errorResponse(reserved.error);
+    const result = await ctx.runAction(internal.speech.transcribe, {
+      audio,
+      seconds: valid.seconds,
+    });
+    if (!result.ok) return errorResponse(result.error);
+    return json({ ok: true, transcript: result.transcript, seconds: valid.seconds });
   }),
 });
 

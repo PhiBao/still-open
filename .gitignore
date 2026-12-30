@@ -1,0 +1,26 @@
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# local configuration and credentials
+.env
+.env.*
+!.env.example
+.convex/
+
+# test and browser artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+evidence/
+*.har
+*.zip
+
+# local editor and operating system files
+.DS_Store
+.idea/
+.vscode/
+*.log

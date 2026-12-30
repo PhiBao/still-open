@@ -13,7 +13,8 @@
     "check": "tsc --noEmit && vitest run --config vitest.config.ts",
     "test": "vitest run --config vitest.config.ts",
     "preview": "vite preview --host 127.0.0.1",
-    "convex:dev": "convex dev --once --typecheck enable"
+    "convex:dev": "convex dev --once --typecheck enable",
+    "proof:checkpoint": "node scripts/checkpoint.mjs"
   },
   "dependencies": {
     "@convex-dev/static-hosting": "0.2.2",

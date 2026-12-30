@@ -514,6 +514,20 @@ http.route({
   }),
 });
 
+// Unknown API paths must fail as API responses, never receive the SPA index page.
+for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"] as const) {
+  http.route({
+    pathPrefix: "/api/",
+    method,
+    handler: httpAction(async () => {
+      return json(
+        { ok: false, error: fail("api-not-found", "That API route does not exist.") },
+        404,
+      );
+    }),
+  });
+}
+
 registerStaticRoutes(http, components.staticHosting);
 
 export default http;

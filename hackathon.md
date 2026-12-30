@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Deepgram Nova-3 is wired for optional checked speech; voice is disabled in the current deployment and has not been called yet.
 - **Started:** 2026-12-30T21:43:41Z
-- **Last updated:** 2026-12-30T22:40:00Z
+- **Last updated:** 2026-12-30T23:19:00Z
 
 ## Partner evidence
 
@@ -31,3 +31,4 @@
 - **2026-12-30T22:38:00Z** — Enabled the bounded Deepgram speech route on the development deployment using the founder-provided key without exposing it. One public documentation audio sample, trimmed to a five-second 16 kHz mono WAV, returned editable transcript text through the hosted `/api/speech` route. This verified the server integration and budget reservation path only; the browser microphone flow and Deepgram console charge/opt-out log were not independently observed.
 - **2026-12-30T22:39:00Z** — Added a truthful public README and original open-bracket favicon, then created the public repository. Independent human comparison (O2/O3) remains unobserved; no mock or automated walkthrough is presented as a human result.
 - **2026-12-30T22:40:00Z** — Added `proof/changed-shift.json`, a sanitized public record of the hosted development synthetic walkthrough, and replaced the home-page fixed illustration with that observed three-request sequence. The page and proof record label it as synthetic with no human participant and keep O2/O3 unobserved (`src/App.tsx`, `proof/README.md`, `proof/changed-shift.json`).
+- **2026-12-30T23:19:00Z** — Added bounded hourly cleanup for expired exercises and sessions (`convex/cleanup.ts`, `convex/crons.ts`). Hosted checks passed for the scripted two-profile volunteer walkthrough (explicitly not a human participant), automated serious/critical WCAG A/AA scan on home and practice states at desktop/mobile widths, no horizontal overflow at 390 px or 320 px, and end-and-erase removing access to the return path (`tests/journey.spec.ts`, `tests/reading.spec.ts`, `tests/lifetime.spec.ts`). O2/O3 human comparison remains unobserved.

@@ -9,7 +9,9 @@
  */
 
 import type * as checkpoints from "../checkpoints.js";
+import type * as cleanup from "../cleanup.js";
 import type * as commands from "../commands.js";
+import type * as crons from "../crons.js";
 import type * as decisions from "../decisions.js";
 import type * as http from "../http.js";
 import type * as inspect from "../inspect.js";
@@ -25,7 +27,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   checkpoints: typeof checkpoints;
+  cleanup: typeof cleanup;
   commands: typeof commands;
+  crons: typeof crons;
   decisions: typeof decisions;
   http: typeof http;
   inspect: typeof inspect;

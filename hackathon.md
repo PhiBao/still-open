@@ -3,17 +3,17 @@
 - **Project:** Still Open
 - **Event:** Build Break
 - **What it does:** Keeps a volunteer's typed answer attached to the question it was given for when an organizer later changes the proposed shift.
-- **Live app:** not deployed
+- **Live app:** https://neighborly-hawk-255.convex.site
 - **Repo:** none
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://neighborly-hawk-255.convex.cloud
 - **Components:** @convex-dev/static-hosting
 - **Partner stack:** convex, mastra
 - **Convex features:** queries, mutations, actions, HTTP actions
 - **Auth:** none
 - **AI models:** Deepgram Nova-3 is wired for optional checked speech; voice is disabled in the current deployment and has not been called yet.
 - **Started:** 2026-12-30T21:43:41Z
-- **Last updated:** 2026-12-30T22:00:00Z
+- **Last updated:** 2026-12-30T22:05:00Z
 
 ## Partner evidence
 

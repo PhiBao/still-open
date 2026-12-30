@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("typed entry stays usable when voice transcription is disabled", async ({ page }) => {
+test("typed entry stays usable regardless of voice availability", async ({ page }) => {
+  const healthResponse = await page.request.get("/api/health");
+  const health = (await healthResponse.json()) as { speechEnabled?: boolean };
   await page.goto("/");
   await page.getByRole("button", { name: "Try both roles" }).click();
   await expect(page.getByRole("heading", { name: "Try the change from both sides." })).toBeVisible();
-  await expect(page.getByText("Voice transcription is not enabled here. Type the question instead.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Speak one question" })).toHaveCount(0);
+  if (health.speechEnabled) {
+    await expect(page.getByRole("button", { name: "Speak one question" })).toBeVisible();
+  } else {
+    await expect(page.getByText("Voice transcription is not enabled here. Type the question instead.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Speak one question" })).toHaveCount(0);
+  }
 
   const form = page.locator("form.new-shift").first();
   await form.getByLabel("Short shift name").fill("Doors");

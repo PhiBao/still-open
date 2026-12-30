@@ -8,6 +8,7 @@ import {
   startRoom,
 } from "./api";
 import { Room } from "./Room";
+import proof from "../proof/changed-shift.json";
 
 function roomLocatorFromPath(): string | null {
   const match = window.location.pathname.match(/^\/r\/([^/]+)\/?$/);
@@ -79,25 +80,27 @@ function HomeScreen() {
 
       <section className="example-sheet" aria-labelledby="example-title">
         <div className="example-heading">
-          <p className="eyebrow">Illustration · fictional shifts</p>
+          <p className="eyebrow">Observed synthetic walkthrough · no human participant</p>
           <h2 id="example-title">Friday’s yes is not Saturday’s.</h2>
         </div>
-        <div className="example-compare">
-          <div className="example-request example-earlier">
-            <span className="revision-role">Earlier · request 1</span>
-            <p className="example-shift">Doors · Friday at 6</p>
-            <p className="example-question">“Can you cover Friday evening?”</p>
-            <p className="example-reply">Yes, Friday works.</p>
-          </div>
-          <div className="example-request example-current">
-            <span className="revision-role">Now · request 2</span>
-            <p className="example-shift">Doors · Saturday at 6</p>
-            <p className="example-question">“Can you cover Saturday evening?”</p>
-            <p className="example-open">Still open. That answer was for Friday.</p>
-          </div>
+        <div className="example-compare example-compare-three">
+          {proof.history.map((entry) => (
+            <div
+              className={`example-request ${entry.request === 3 ? "example-current" : "example-earlier"}`}
+              key={entry.request}
+            >
+              <span className="revision-role">
+                {entry.request === 3 ? "Current" : "Earlier"} · request {entry.request}
+              </span>
+              <p className="example-shift">Doors</p>
+              <p className="example-question">“{entry.text}”</p>
+              <p className="example-open">{entry.outcome}</p>
+            </div>
+          ))}
         </div>
         <p className="quiet">
-          This is a fixed illustration, not a recorded run. A later measured example will link to the result it actually observed.
+          Scripted on the hosted development deployment in separate browser profiles. An untouched Chairs shift stayed covered.{" "}
+          <a href="https://github.com/PhiBao/still-open/blob/main/proof/changed-shift.json">Read the sanitized proof record</a>. This is not a human test or evidence of adoption.
         </p>
       </section>
 

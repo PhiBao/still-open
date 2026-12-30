@@ -353,6 +353,10 @@ textarea.text-input {
   padding: 22px 24px 24px;
 }
 
+.example-compare-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .example-request + .example-request {
   border-left: 1px solid var(--rule);
 }
@@ -849,6 +853,17 @@ textarea.text-input {
   margin: 18px 0 0;
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+  .example-compare-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .example-compare-three .example-request + .example-request {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
 }
 
 @media (max-width: 700px) {

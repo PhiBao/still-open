@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Deepgram Nova-3 is wired for optional checked speech; voice is disabled in the current deployment and has not been called yet.
 - **Started:** 2026-12-30T21:43:41Z
-- **Last updated:** 2026-12-30T22:39:00Z
+- **Last updated:** 2026-12-30T22:40:00Z
 
 ## Partner evidence
 
@@ -28,3 +28,6 @@
 - **2026-12-30T22:02:00Z** — Added the optional one-question speech capture and editorial flow with canonical 16 kHz mono WAV validation, server-side usage reservation and a server-only Deepgram Nova-3 request with `mip_opt_out=true` (`src/SpeechCapture.tsx`, `shared/wav.ts`, `convex/http.ts`, `convex/speech.ts`, `convex/decisions.ts`). Voice is disabled here: no API key has been configured, no audio has been sent, and no transcription has been observed. Typed entry remains the tested fallback.
 - **2026-12-30T22:02:00Z** — Added an independent synthetic verifier using separate persistent browser profiles and the read-only `inspect:room` query. Local run passed for the Friday → Saturday → restored Friday case, an untouched covered row, hold/release, duplicate retry, an edit after placement, and an overlapping save/edit (`scripts/verify-roster.mjs`, `convex/inspect.ts`). Local draft-privacy and disabled-speech checks also passed (`tests/privacy.spec.ts`, `tests/speech.spec.ts`). O2 and O3 remain unobserved; no second human has tested it.
 - **2026-12-30T22:03:00Z** — Deployed the private two-seat exercise to the development Convex deployment and Convex static hosting. On the hosted HTTPS site, persistent browser profiles returned to their own seats after closure, a duplicate invitation was refused, and unknown `/api/` paths returned 404 instead of the app shell. Four local browser checks were repeated against that hosted dev site and passed; the independent verifier also passed there for the same synthetic sequences (`tests/*.spec.ts`, `scripts/verify-roster.mjs`). This is a dev deployment, not the final entry or a human comparison.
+- **2026-12-30T22:38:00Z** — Enabled the bounded Deepgram speech route on the development deployment using the founder-provided key without exposing it. One public documentation audio sample, trimmed to a five-second 16 kHz mono WAV, returned editable transcript text through the hosted `/api/speech` route. This verified the server integration and budget reservation path only; the browser microphone flow and Deepgram console charge/opt-out log were not independently observed.
+- **2026-12-30T22:39:00Z** — Added a truthful public README and original open-bracket favicon, then created the public repository. Independent human comparison (O2/O3) remains unobserved; no mock or automated walkthrough is presented as a human result.
+- **2026-12-30T22:40:00Z** — Added `proof/changed-shift.json`, a sanitized public record of the hosted development synthetic walkthrough, and replaced the home-page fixed illustration with that observed three-request sequence. The page and proof record label it as synthetic with no human participant and keep O2/O3 unobserved (`src/App.tsx`, `proof/README.md`, `proof/changed-shift.json`).

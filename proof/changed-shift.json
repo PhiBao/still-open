@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "synthetic-scripted-walkthrough",
+  "observedAt": "2026-12-30T22:03:53.175Z",
+  "revision": "c67f860",
+  "target": "hosted development deployment",
+  "mode": "Separate persistent browser profiles driven through the app's HTTP boundary by scripts/verify-roster.mjs. No human participant.",
+  "limitation": "This demonstrates the technical correction path only. It is not evidence of human benefit, careful-chat comparison, adoption, or AAC participant experience.",
+  "roomLabel": "Doors",
+  "control": {
+    "label": "Chairs",
+    "result": "An untouched shift was answered and saved as covered before the change and remained covered afterward."
+  },
+  "history": [
+    {
+      "request": 1,
+      "text": "Can you cover Friday evening?",
+      "outcome": "The volunteer deferred. After the change, an earlier-only yes was recorded under this request. It could not cover request 2."
+    },
+    {
+      "request": 2,
+      "text": "Can you cover Saturday evening?",
+      "outcome": "Declined with the correction: “Saturday does not work. Could we do Sunday?” No placement was recorded."
+    },
+    {
+      "request": 3,
+      "text": "Can you cover Friday evening?",
+      "outcome": "Restoring the earlier words created a new request. A fresh yes was recorded and saved as covered."
+    }
+  ],
+  "final": {
+    "coveredRequest": 3,
+    "staleSaveRefused": "workflow-pending",
+    "freshAcceptanceOnly": true,
+    "unchangedControlPreserved": true,
+    "rawReferencesAndEventOrderVerified": true
+  }
+}

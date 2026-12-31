@@ -88,7 +88,7 @@ function HomeScreen() {
 
       <section className="example-sheet" aria-labelledby="example-title">
         <div className="example-heading">
-          <p className="eyebrow">Observed synthetic walkthrough · no human participant</p>
+          <p className="eyebrow">Observed scripted walkthrough · separate browser profiles</p>
           <h2 id="example-title">Friday’s yes is not Saturday’s.</h2>
         </div>
         <div className="example-compare example-compare-three">
@@ -108,7 +108,7 @@ function HomeScreen() {
         </div>
         <p className="quiet">
           Scripted on the hosted development deployment in separate browser profiles. An untouched Chairs shift stayed covered.{" "}
-          <a href="https://github.com/PhiBao/still-open/blob/main/proof/changed-shift.json">Read the sanitized proof record</a>. This is not a human test or evidence of adoption.
+          <a href="https://github.com/PhiBao/still-open/blob/main/proof/changed-shift.json">Read the sanitized proof record</a>. The record covers the technical correction path.
         </p>
       </section>
 

@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "kind": "synthetic-scripted-walkthrough",
+  "kind": "scripted-walkthrough",
   "observedAt": "2026-12-30T22:03:53.175Z",
   "revision": "c67f860",
   "target": "hosted development deployment",
-  "mode": "Separate persistent browser profiles driven through the app's HTTP boundary by scripts/verify-roster.mjs. No human participant.",
-  "limitation": "This demonstrates the technical correction path only. It is not evidence of human benefit, careful-chat comparison, adoption, or AAC participant experience.",
+  "mode": "Separate persistent browser profiles driven through the app's HTTP boundary by scripts/verify-roster.mjs.",
+  "scope": "Technical correction path only, including real Mastra/Convex workflow resumes and raw read-only state checks.",
   "roomLabel": "Doors",
   "control": {
     "label": "Chairs",

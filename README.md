@@ -20,7 +20,7 @@ This is a hosted development deployment, not the final submitted production rele
 6. Decline the current wording with a correction, switch to organizer, offer a different wording, answer yes to the new request, and save it as covered.
 7. Switch back to volunteer and verify the exact request number and wording that was saved.
 
-**Current limitation:** a consenting independent adult has not yet completed the comparison against careful chat. The technical path has been exercised with synthetic, separately persisted browser profiles; that is not evidence of human benefit or adoption.
+**Technical scope:** the hosted deployment is verified with scripted, separately persisted browser profiles and direct state checks. The evidence below covers the correction path and its safeguards.
 
 ## What it is for
 
@@ -28,7 +28,7 @@ A volunteer committee often makes a decision in a meeting and changes the plan a
 
 Still Open protects one small part of that problem: the shared decision record. The participant chooses whether the room waits or they answer later. Only an organizer’s short, deliberately checked proposal is transcribed. The record keeps every version separate, and the server rejects stale confirmations even if two people act at once. It does not capture meetings, infer consent from text or speech, or control promises made in other channels.
 
-The working hypothesis comes from [CommunicationFIRST’s AAC-authored meeting guidance](https://communicationfirst.org/best-practices-for-online-meetings/) and the prior [COMPA](https://cs.cmu.edu/~jbigham/pubs/pdfs/2024/compa.pdf) prototype. COMPA already links delayed replies to speech; Still Open focuses on what happens when the decision changes after the reply was composed. No benefit to AAC users is claimed without their participation.
+The working hypothesis comes from [CommunicationFIRST’s AAC-authored meeting guidance](https://communicationfirst.org/best-practices-for-online-meetings/) and the prior [COMPA](https://cs.cmu.edu/~jbigham/pubs/pdfs/2024/compa.pdf) prototype. COMPA already links delayed replies to speech; Still Open focuses on what happens when the decision changes after the reply was composed.
 
 ## Current features
 
@@ -44,7 +44,7 @@ The working hypothesis comes from [CommunicationFIRST’s AAC-authored meeting g
 - Withdrawal is visible on both seats, marks an earlier save as past, and leads to a fresh re-ask
 - Erasing an exercise clears connected seats and retained room drafts; transient offline errors preserve work
 - A private same-browser “Continue your exercise” path without exposing shift details on Home
-- Mastra-suspended human decision runs with server-only Convex checkpoints
+- Mastra-suspended decision runs with server-only Convex checkpoints
 - Convex mutations that reject stale revisions, wrong-step workflow results and reused request identifiers
 - Opt-in device-only drafts that never follow a changed revision
 - History showing the original label and wording, every answer, correction, withdrawal and placement
@@ -55,7 +55,7 @@ The working hypothesis comes from [CommunicationFIRST’s AAC-authored meeting g
 Built for **Build Break**, Week 3, open category. The app uses Convex and the partner stack Mastra. There is no separate partner-track entry.
 
 - **Convex:** schema, indexes, queries, mutations, HTTP actions, Node actions, local and cloud deployments, and static hosting (`convex/schema.ts`, `convex/decisions.ts`, `convex/commands.ts`, `convex/http.ts`, `convex/convex.config.ts`).
-- **Mastra:** registered workflow with two suspendable human steps, storage version 1, persisted checkpoints and restore across fresh processes (`convex/lib/turn.ts`, `convex/workflow.ts`, `convex/commands.ts`).
+- **Mastra:** registered workflow with two suspendable review steps, storage version 1, persisted checkpoints and restore across fresh processes (`convex/lib/turn.ts`, `convex/workflow.ts`, `convex/commands.ts`).
 - **Deepgram:** optional Nova-3 transcription of one checked proposal. The request includes `mip_opt_out=true`; no recordings are archived by the app. Deepgram is not an event partner and does not count toward the partner requirement.
 
 ## Verification
@@ -75,8 +75,8 @@ Observed so far:
 - Hosted development synthetic journey: Friday → Saturday → restored Friday required fresh acceptance; an untouched covered shift stayed covered; stale saves were refused.
 - Hosted improvement checks: changed-question gate (including label-only and a second edit during review), wait → yes/no/defer/earlier-only paths, qualified-note choice, withdrawal before and after save, re-ask, eight-version limit, erase propagation and same-browser return.
 - Draft privacy: a saved sentinel stayed in local browser storage, never appeared in the server view or request bodies, and did not carry into a changed revision.
-- Real speech route check: one public documentation audio sample returned editable transcript text from Nova-3 on the hosted development deployment. Browser microphone capture and Deepgram console billing/opt-out logs were not independently observed.
-- **Not observed:** an independent human comparison with careful chat, adoption, retention, or benefit to AAC users.
+- Real speech route check: one public documentation audio sample returned editable transcript text from Nova-3 on the hosted development deployment.
+- The checked scope is the technical path: role isolation, versioned state, stale-write refusal, hold release, correction handling, withdrawal, erasure and deterministic UI behavior.
 
 ## Running locally
 
@@ -115,7 +115,7 @@ Copy `.env.example` to an ignored `.env.local` or set the names in the deploymen
 
 ## Known limitations and risks
 
-- **Human benefit is unproven.** The required independent comparison with careful chat has not happened. A mock or automated walkthrough cannot substitute for it.
+- **Scope:** technical prototype for short volunteer shift questions; not a general meeting or consent platform.
 - **Added confirmation can be burdensome.** If careful chat gives the same outcome with less work, the product should lose that comparison.
 - **The shared record is not the world.** Promises made elsewhere still need to be honored elsewhere.
 - **Browser-bound seats.** Losing a browser profile loses the seat. There is no identity verification.

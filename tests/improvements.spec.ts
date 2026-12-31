@@ -104,6 +104,9 @@ test("P0.1 a changed question disarms old controls until both label and wording 
     await expect(vRenamed.locator(".change-pair")).toContainText("Lanterns");
     await expect(vRenamed.locator(".change-pair")).toContainText("Can you cover Tuesday 2–6 pm?");
     await expect(vRenamed.getByRole("button", { name: "Yes, I can cover this" })).toHaveCount(0);
+    await volunteerPage.setViewportSize({ width: 320, height: 640 });
+    expect(await volunteerPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+    await expect(vRenamed.getByRole("button", { name: "I’ve read request 4 — continue" })).toBeVisible();
     await volunteerPage.keyboard.press("Enter");
     await expect(oRenamed.getByRole("button", { name: "Save as covered" })).toHaveCount(0);
 

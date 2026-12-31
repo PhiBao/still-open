@@ -22,6 +22,7 @@ export function expiryLabel(expiresAt: number, now = Date.now()): string {
 export function responseLabel(kind: string): string {
   if (kind === "historical_yes") return "Earlier yes";
   if (kind === "current_yes") return "Yes";
+  if (kind === "correction") return "Correction · shift left open";
   return "Can’t cover";
 }
 

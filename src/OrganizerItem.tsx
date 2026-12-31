@@ -18,6 +18,7 @@ function statusText(item: ItemView): string {
   if (item.status === "covered") return "Covered";
   if (item.status === "awaiting-save") return "Answer received · not saved";
   if (item.status === "declined") return "Declined";
+  if (item.status === "withdrawn") return "Withdrawn · unfilled";
   return "Open";
 }
 
@@ -43,6 +44,18 @@ export function OrganizerItem({ item, role, wait, busy, send }: OrganizerItemPro
     item.status !== "awaiting-save" ||
     item.pendingStep !== null ||
     !item.currentResponse;
+  const atVersionLimit = item.history.length >= 8;
+  const currentRevision = item.history.find((revision) => revision.revisionId === item.currentRevisionId);
+  const currentCorrection = currentRevision?.responses
+    .filter((response) => response.kind === "correction")
+    .slice(-1)[0];
+  const deferredHere = item.deferred?.revisionId === item.currentRevisionId;
+  const actionLabel =
+    item.status === "declined" || (currentCorrection && item.status === "open")
+      ? "Offer a different shift"
+      : item.status === "withdrawn"
+        ? "Re-ask this shift"
+        : "Change this shift";
 
   async function saveCovered() {
     if (!item.currentResponse) return;
@@ -96,7 +109,9 @@ export function OrganizerItem({ item, role, wait, busy, send }: OrganizerItemPro
         <p className="question">{item.currentText}</p>
         {item.deferred && !waitBlocked ? (
           <p className="state-note">
-            They chose to answer later. You can continue with the other shift; this answer will still belong to this wording.
+            {deferredHere
+              ? "They chose to answer later. You can continue with the other shift; this answer will still belong to this wording."
+              : `They had chosen to answer later for request ${item.deferred.revisionNumber}. That choice stays with the earlier wording, not request ${item.currentRevisionNumber}.`}
           </p>
         ) : null}
         {waitBlocked ? (
@@ -135,7 +150,22 @@ export function OrganizerItem({ item, role, wait, busy, send }: OrganizerItemPro
             {item.currentResponse.message ? <p>{item.currentResponse.message}</p> : null}
           </div>
         ) : null}
-        {item.status === "open" && !item.currentResponse && !waitBlocked ? (
+        {item.status === "withdrawn" && item.withdrawn ? (
+          <div className="answer-receipt">
+            <p>
+              <strong>Withdrawn for request {item.withdrawn.revisionNumber}.</strong> This shift is unfilled. A previous save, if any, is now marked past.
+            </p>
+          </div>
+        ) : null}
+        {currentCorrection && !item.currentResponse && item.status === "open" ? (
+          <div className="answer-receipt correction-receipt">
+            <p>
+              <strong>Correction received for request {currentCorrection.revisionNumber}.</strong> The shift is still open and has no current yes.
+            </p>
+            <p>{currentCorrection.message}</p>
+          </div>
+        ) : null}
+        {item.status === "open" && !item.currentResponse && !waitBlocked && !currentCorrection ? (
           <p className="state-note">
             {item.pendingStep === "review-change"
               ? "The volunteer is reviewing the changed wording."
@@ -149,7 +179,7 @@ export function OrganizerItem({ item, role, wait, busy, send }: OrganizerItemPro
         ) : null}
         {editing ? (
           <form className="edit-form" onSubmit={submitEdit}>
-            <h4>Change this shift</h4>
+            <h4>{item.status === "withdrawn" ? "Re-ask this shift" : "Change this shift"}</h4>
             <p className="quiet">
               Saving this creates request {item.currentRevisionNumber + 1}. Any earlier yes stays with its own wording and will not count here.
             </p>
@@ -195,6 +225,10 @@ export function OrganizerItem({ item, role, wait, busy, send }: OrganizerItemPro
               </button>
             </div>
           </form>
+        ) : atVersionLimit ? (
+          <p className="state-note">
+            This shift has reached its limit of eight versions. End this exercise below to start over with a fresh record.
+          </p>
         ) : (
           <button
             type="button"
@@ -207,7 +241,7 @@ export function OrganizerItem({ item, role, wait, busy, send }: OrganizerItemPro
               setEditing(true);
             }}
           >
-            {item.status === "declined" ? "Offer a different shift" : "Change this shift"}
+            {actionLabel}
           </button>
         )}
         <History item={item} role={role} busy={busy} />

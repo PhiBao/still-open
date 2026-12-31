@@ -69,6 +69,9 @@ test("a saved draft stays on the device, never appears to the organizer, and doe
   await page.getByRole("button", { name: "Act as volunteer" }).click();
   const changedItem = page.locator("article.shift-row").first();
   await expect(changedItem.locator("p.question")).toHaveText("Can you cover Saturday evening?");
+  await expect(changedItem.getByRole("heading", { name: "This question changed before you answered." })).toBeVisible();
+  await expect(changedItem.getByText("Your earlier draft stayed on this device with request 1. It was not sent.")).toBeVisible();
+  await changedItem.getByRole("button", { name: "I’ve read request 2 — continue" }).click();
   await expect(changedItem.getByLabel(/Add a note or correction/)).toHaveValue("");
   expect(requests.some((body) => body.includes(sentinel))).toBe(false);
 });

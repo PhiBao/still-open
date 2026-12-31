@@ -469,7 +469,13 @@ http.route({
       return errorResponse(fail("invalid-source", "Invalid source.", "source"));
     }
     const kind = body.kind;
-    if (kind !== undefined && kind !== "historical_yes" && kind !== "current_yes" && kind !== "decline") {
+    if (
+      kind !== undefined &&
+      kind !== "historical_yes" &&
+      kind !== "current_yes" &&
+      kind !== "decline" &&
+      kind !== "correction"
+    ) {
       return errorResponse(fail("invalid-kind", "Invalid reply kind.", "kind"));
     }
     const choice = body.choice;
@@ -504,7 +510,7 @@ http.route({
       ...(optional.text !== undefined ? { text: optional.text as string } : {}),
       ...(optional.message !== undefined ? { message: optional.message as string } : {}),
       ...(source ? { source: source as "typed" | "speech" | "edited_speech" | "practice" } : {}),
-      ...(kind ? { kind: kind as "historical_yes" | "current_yes" | "decline" } : {}),
+      ...(kind ? { kind: kind as "historical_yes" | "current_yes" | "decline" | "correction" } : {}),
       ...(choice ? { choice: choice as "current_yes" | "decline" } : {}),
       ...(slot !== undefined ? { slot: slot as number } : {}),
       now: Date.now(),

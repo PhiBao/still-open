@@ -2,7 +2,7 @@ export type Role = "organizer" | "volunteer";
 export type RoomMode = "shared" | "practice";
 export type ViewRole = Role | "practice";
 export type RevisionSource = "typed" | "speech" | "edited_speech" | "practice";
-export type ResponseKind = "historical_yes" | "current_yes" | "decline";
+export type ResponseKind = "historical_yes" | "current_yes" | "decline" | "correction";
 export type PendingStep = "await-reply" | "review-change" | null;
 
 export interface ApiError {
@@ -37,6 +37,7 @@ export interface HistoryRevisionView {
   text: string;
   source: RevisionSource;
   createdAt: number;
+  withdrawnAt?: number;
   responses: HistoryResponseView[];
   placements: HistoryPlacementView[];
 }
@@ -58,7 +59,7 @@ export interface CurrentPlacementView {
   createdAt: number;
 }
 
-export type ItemStatus = "open" | "awaiting-save" | "covered" | "declined";
+export type ItemStatus = "open" | "awaiting-save" | "covered" | "declined" | "withdrawn";
 
 export interface ItemView {
   id: string;
@@ -75,6 +76,11 @@ export interface ItemView {
     revisionId: string;
     revisionNumber: number;
     since: number;
+  };
+  withdrawn?: {
+    revisionId: string;
+    revisionNumber: number;
+    at: number;
   };
   pendingStep: PendingStep;
   history: HistoryRevisionView[];

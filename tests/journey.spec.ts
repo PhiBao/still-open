@@ -89,10 +89,18 @@ test("the changed shift needs a fresh answer, while an untouched shift can still
     const doorsVolunteer = volunteerPage.locator("article.shift-row").filter({ has: volunteerPage.getByRole("heading", { name: "Doors", level: 3 }) });
     await expect(doorsVolunteer.locator("p.question")).toHaveText("Can you cover Saturday evening?");
     await expect(chairsReturning.getByText("Saved", { exact: true })).toBeVisible();
+    // The change disarms answering until the volunteer deliberately reviews both versions.
+    await expect(doorsVolunteer.getByRole("heading", { name: "This question changed before you answered." })).toBeVisible();
+    await expect(doorsVolunteer.locator(".change-pair")).toContainText("Doors");
+    await expect(doorsVolunteer.locator(".change-pair")).toContainText("Can you cover Friday evening?");
+    await expect(doorsVolunteer.locator(".change-pair")).toContainText("Can you cover Saturday evening?");
+    await expect(doorsVolunteer.getByRole("button", { name: "Yes, I can cover this" })).toHaveCount(0);
     // The previous request is visible with its original wording and no borrowed answer.
-    await expect(doorsVolunteer.getByText("Can you cover Friday evening?")).toBeVisible();
+    await expect(doorsVolunteer.locator(".revision.is-earlier").getByText("Can you cover Friday evening?")).toBeVisible();
     await expect(doorsVolunteer.locator(".revision.is-earlier").getByText("No reply recorded for this wording.")).toBeVisible();
     await expect(doorsVolunteer.locator(".revision.is-current").getByText("No reply recorded for this wording.")).toBeVisible();
+    await doorsVolunteer.getByRole("button", { name: "I’ve read request 2 — continue" }).click();
+    await expect(doorsVolunteer.getByRole("button", { name: "Yes, I can cover this" })).toBeVisible();
 
     // The volunteer can still say what they meant for the earlier request, without filling Saturday.
     await doorsVolunteer.getByRole("button", { name: "Send my earlier yes for request 1 only" }).click();
@@ -119,6 +127,8 @@ test("the changed shift needs a fresh answer, while an untouched shift can still
     await expect(doorsOwner.locator("p.question")).toHaveText("Can you cover Sunday afternoon?");
     await expect(doorsVolunteer.locator("p.question")).toHaveText("Can you cover Sunday afternoon?");
     await expect(chairsReturning.getByText("Saved", { exact: true })).toBeVisible();
+    await expect(doorsVolunteer.getByRole("button", { name: "Yes, I can cover this" })).toHaveCount(0);
+    await doorsVolunteer.getByRole("button", { name: "I’ve read request 3 — continue" }).click();
 
     // Fresh yes on request 3 is the only thing that can be saved.
     await doorsVolunteer.getByRole("button", { name: "Yes, I can cover this" }).click();

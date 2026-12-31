@@ -24,6 +24,7 @@ export function History({ item, role, busy, onHistoricalYes }: HistoryProps) {
               <div className="revision-heading">
                 <span className="revision-role">{isCurrent ? "Current" : "Earlier"}</span>
                 <span>Request {revision.revisionNumber}</span>
+                <span className="revision-label">{revision.label}</span>
                 <span className="revision-source">{sourceLabel(revision.source)}</span>
               </div>
               <p className="revision-text">{revision.text}</p>
@@ -41,11 +42,24 @@ export function History({ item, role, busy, onHistoricalYes }: HistoryProps) {
                 </div>
               ))}
               {revision.placements.map((placement) => (
-                <div className="placement-record" key={placement.id}>
-                  <strong>Saved by the organizer</strong>
-                  <span> · request {placement.revisionNumber}</span>
+                <div
+                  className={`placement-record ${revision.withdrawnAt ? "is-past" : ""}`}
+                  key={placement.id}
+                >
+                  <strong>{revision.withdrawnAt ? "Past save" : "Saved by the organizer"}</strong>
+                  <span>
+                    {" "}
+                    · request {placement.revisionNumber}
+                    {revision.withdrawnAt ? " · later withdrawn" : ""}
+                  </span>
                 </div>
               ))}
+              {revision.withdrawnAt ? (
+                <div className="withdrawal-record">
+                  <strong>Withdrawn by the volunteer</strong>
+                  <span> · request {revision.revisionNumber} left unfilled</span>
+                </div>
+              ) : null}
               {!isCurrent && role === "volunteer" && onHistoricalYes && revision.responses.length === 0 && !hasHistorical ? (
                 <div className="earlier-action">
                   <p className="quiet">

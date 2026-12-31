@@ -16,7 +16,7 @@ This is a hosted development deployment, not the final submitted production rele
 2. Add a shift such as **Doors** — “Can you cover Friday evening?”
 3. Switch to **Act as volunteer**. Type a private note, optionally choose **Keep this draft on this device**, and choose **I’ll answer later**.
 4. Switch back to **Act as organizer** and choose **Change this shift**. Change Friday to Saturday and share the changed question.
-5. Switch to **Act as volunteer**. The earlier request and the current request are both visible. Choose **Send my earlier yes for request 1 only**. It appears under request 1 and cannot cover request 2.
+5. Switch to **Act as volunteer**. Answering is disarmed until you deliberately review the earlier and current label and wording and choose **I’ve read request 2 — continue**. The earlier request and the current request are both visible. Choose **Send my earlier yes for request 1 only**. It appears under request 1 and cannot cover request 2.
 6. Decline the current wording with a correction, switch to organizer, offer a different wording, answer yes to the new request, and save it as covered.
 7. Switch back to volunteer and verify the exact request number and wording that was saved.
 
@@ -37,11 +37,17 @@ The working hypothesis comes from [CommunicationFIRST’s AAC-authored meeting g
 - One-use, expiring invitations; returning in the same browser preserves the seat
 - Two independent shift rows
 - Typed proposals and optional one-question speech capture with private editing before sharing
+- A changed label or wording disarms old answer controls and requires a deliberate review of both versions
 - Please wait, answer later, current answer, earlier-only answer, decline, correction, withdrawal and fresh offer
+- A current yes, no or correction resolves only the matching hold atomically; a separate release remains reachable during review and after reconnect
+- A note cannot be silently dropped by a plain yes: send it as a correction and leave the row open, or explicitly set it aside and accept the whole shift
+- Withdrawal is visible on both seats, marks an earlier save as past, and leads to a fresh re-ask
+- Erasing an exercise clears connected seats and retained room drafts; transient offline errors preserve work
+- A private same-browser “Continue your exercise” path without exposing shift details on Home
 - Mastra-suspended human decision runs with server-only Convex checkpoints
 - Convex mutations that reject stale revisions, wrong-step workflow results and reused request identifiers
 - Opt-in device-only drafts that never follow a changed revision
-- History showing the original question, every answer and every placement
+- History showing the original label and wording, every answer, correction, withdrawal and placement
 - Explicit end-and-erase action and automatic room expiry
 
 ## Hackathon relevance
@@ -67,6 +73,7 @@ Observed so far:
 - Fresh-process Mastra suspend → restore → second suspension → restore with one race winner, bounded snapshots, and rejection of missing or wrong-step attempts.
 - Hosted development access check: persistent profiles returned to their seats, a duplicate invitation was refused, and unknown `/api/` paths returned 404.
 - Hosted development synthetic journey: Friday → Saturday → restored Friday required fresh acceptance; an untouched covered shift stayed covered; stale saves were refused.
+- Hosted improvement checks: changed-question gate (including label-only and a second edit during review), wait → yes/no/defer/earlier-only paths, qualified-note choice, withdrawal before and after save, re-ask, eight-version limit, erase propagation and same-browser return.
 - Draft privacy: a saved sentinel stayed in local browser storage, never appeared in the server view or request bodies, and did not carry into a changed revision.
 - Real speech route check: one public documentation audio sample returned editable transcript text from Nova-3 on the hosted development deployment. Browser microphone capture and Deepgram console billing/opt-out logs were not independently observed.
 - **Not observed:** an independent human comparison with careful chat, adoption, retention, or benefit to AAC users.

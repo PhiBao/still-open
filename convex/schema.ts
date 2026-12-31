@@ -13,6 +13,7 @@ const responseKindValidator = v.union(
   v.literal("historical_yes"),
   v.literal("current_yes"),
   v.literal("decline"),
+  v.literal("correction"),
 );
 const stepValidator = v.union(v.literal("await-reply"), v.literal("review-change"), v.null());
 

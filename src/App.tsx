@@ -8,6 +8,8 @@ import {
   startRoom,
 } from "./api";
 import { Room } from "./Room";
+import { clearRoomDrafts } from "./drafts";
+import { clearReturn, getReturn, saveReturn } from "./returns";
 import proof from "../proof/changed-shift.json";
 
 function roomLocatorFromPath(): string | null {
@@ -38,6 +40,7 @@ interface PendingCommand {
 function HomeScreen() {
   const [starting, setStarting] = useState<"shared" | "practice" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [returnInfo] = useState(() => getReturn());
 
   async function start(mode: "shared" | "practice") {
     setStarting(mode);
@@ -71,6 +74,11 @@ function HomeScreen() {
           <button type="button" className="button button-secondary" disabled={starting !== null} onClick={() => void start("shared")}>
             {starting === "shared" ? "Opening a shared room…" : "Start with someone"}
           </button>
+          {returnInfo ? (
+            <a className="button button-secondary" href={`/r/${returnInfo.locator}`}>
+              Continue your exercise
+            </a>
+          ) : null}
         </div>
         {error ? <p className="form-error" role="alert">{error}</p> : null}
         <p className="quiet home-note">
@@ -207,6 +215,15 @@ export function App() {
   const viewRef = useRef<RoomView | null>(null);
   viewRef.current = view;
 
+  const handleMissing = useCallback(() => {
+    if (locator) clearRoomDrafts(locator);
+    clearReturn();
+    setView(null);
+    setNotice(null);
+    setConnection("ok");
+    setFatalError("That exercise has ended or is no longer available.");
+  }, [locator]);
+
   const refreshView = useCallback(async (silent = false) => {
     if (!locator || inFlight.current) return;
     inFlight.current = true;
@@ -214,6 +231,7 @@ export function App() {
     const result = await getRoomView(locator);
     inFlight.current = false;
     if (result.ok) {
+      saveReturn(result.view.locator, result.view.expiresAt);
       setView(result.view);
       setConnection("ok");
       setFatalError(null);
@@ -225,8 +243,12 @@ export function App() {
       setConnection("offline");
       return;
     }
+    if (["not-found", "ended", "expired", "session-expired"].includes(result.error.code)) {
+      handleMissing();
+      return;
+    }
     setFatalError(result.error.message);
-  }, [locator]);
+  }, [locator, handleMissing]);
 
   useEffect(() => {
     if (locator && !inviteToken) void refreshView(true);
@@ -255,11 +277,13 @@ export function App() {
     }
     pending.current = null;
     setNotice(result.error);
-    if (result.error.code === "stale-revision" || result.error.code === "workflow-stale") {
+    if (["not-found", "ended", "expired", "session-expired"].includes(result.error.code)) {
+      handleMissing();
+    } else if (result.error.code === "stale-revision" || result.error.code === "workflow-stale") {
       void refreshView(true);
     }
     return result;
-  }, [locator, refreshView]);
+  }, [locator, refreshView, handleMissing]);
 
   const retryConnection = useCallback(async () => {
     if (!locator) return;
@@ -329,7 +353,9 @@ export function App() {
       send={send}
       onRefresh={() => refreshView(true)}
       onRetry={retryConnection}
+      onMissing={handleMissing}
       onEnded={() => {
+        clearReturn();
         window.history.pushState(null, "", "/");
         window.location.reload();
       }}

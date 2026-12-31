@@ -26,6 +26,7 @@ const responseKindValidator = v.union(
   v.literal("historical_yes"),
   v.literal("current_yes"),
   v.literal("decline"),
+  v.literal("correction"),
 );
 
 const MAX_LABEL = 48;
@@ -425,19 +426,24 @@ export const execute = internalAction({
       if (context.checkpoint.step === REPLY_STEP) step = REPLY_STEP;
       else if (context.checkpoint.step === REVIEW_STEP) step = REVIEW_STEP;
       else return fail("wrong-step", "This shift is not waiting for a reply.");
+      if (args.kind === "correction" && !args.message?.trim()) {
+        return fail("invalid-message", "Add the correction to send, or choose a plain yes or no.", "message");
+      }
+      const workflowKind: "current_yes" | "decline" =
+        args.kind === "current_yes" ? "current_yes" : "decline";
       const resumed =
         step === REPLY_STEP
           ? await resumeWorkflow(
               context.checkpoint.runId,
               fullCheckpoint.snapshot as Record<string, unknown>,
               REPLY_STEP,
-              { kind: args.kind, revisionId: target.revisionId },
+              { kind: workflowKind, revisionId: target.revisionId },
             )
           : await resumeWorkflow(
               context.checkpoint.runId,
               fullCheckpoint.snapshot as Record<string, unknown>,
               REVIEW_STEP,
-              { choice: args.kind === "current_yes" ? "current_yes" : "decline", revisionId: target.revisionId },
+              { choice: workflowKind, revisionId: target.revisionId },
             );
       if (resumed.result.status !== "success") return fail("workflow-failed", "The reply did not complete the decision step.");
       const result = (await ctx.runMutation(internal.decisions.commitReply, {

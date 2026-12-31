@@ -21,6 +21,7 @@ interface RoomProps {
   send: SendCommand;
   onRefresh: () => Promise<void>;
   onRetry: () => Promise<void>;
+  onMissing: () => void;
   onEnded: () => void;
 }
 
@@ -28,19 +29,25 @@ function PulseWatcher({
   changeKey,
   counter,
   onAdvance,
+  onMissing,
 }: {
   changeKey: string;
   counter: number;
   onAdvance: () => void;
+  onMissing: () => void;
 }) {
   const pulse = useQuery(api.decisions.pulse, { changeKey });
   useEffect(() => {
+    if (pulse === null || (pulse && pulse.status === "ended")) {
+      onMissing();
+      return;
+    }
     if (pulse && pulse.counter !== counter) onAdvance();
-  }, [pulse, counter, onAdvance]);
+  }, [pulse, counter, onAdvance, onMissing]);
   return null;
 }
 
-export function Room({ view, busy, connection, notice, send, onRefresh, onRetry, onEnded }: RoomProps) {
+export function Room({ view, busy, connection, notice, send, onRefresh, onRetry, onMissing, onEnded }: RoomProps) {
   const [practiceRole, setPracticeRole] = useState<Role>("organizer");
   const [inviteBusy, setInviteBusy] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
@@ -102,7 +109,12 @@ export function Room({ view, busy, connection, notice, send, onRefresh, onRetry,
 
   return (
     <main className="sheet room-sheet">
-      <PulseWatcher changeKey={view.changeKey} counter={view.changeCounter} onAdvance={() => void onRefresh()} />
+      <PulseWatcher
+        changeKey={view.changeKey}
+        counter={view.changeCounter}
+        onAdvance={() => void onRefresh()}
+        onMissing={onMissing}
+      />
       <header className="masthead">
         <a className="brand" href="/" aria-label="Still Open home">
           Still Open
@@ -224,6 +236,7 @@ export function Room({ view, busy, connection, notice, send, onRefresh, onRetry,
               key={item.id}
               item={item}
               locator={view.locator}
+              expiresAt={view.expiresAt}
               role={effectiveRole}
               wait={view.wait}
               busy={busy}

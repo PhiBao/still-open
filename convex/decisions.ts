@@ -18,6 +18,7 @@ const responseKindValidator = v.union(
   v.literal("historical_yes"),
   v.literal("current_yes"),
   v.literal("decline"),
+  v.literal("correction"),
 );
 const stepValidator = v.union(v.literal("await-reply"), v.literal("review-change"), v.null());
 const checkpointStatusValidator = v.union(
@@ -487,6 +488,10 @@ export const view = internalQuery({
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .collect();
     items.sort((a, b) => a.slot - b.slot);
+    const roomEvents = await ctx.db
+      .query("events")
+      .withIndex("by_room", (q) => q.eq("roomId", room._id))
+      .take(256);
     const itemViews = [];
     for (const item of items) {
       const revisions = await ctx.db
@@ -517,13 +522,26 @@ export const view = internalQuery({
         !!currentPlacement &&
         currentPlacement.revisionId === item.currentRevisionId &&
         currentPlacement.responseId === currentResponse._id;
+      const withdrawalByRevision = new Map<string, number>();
+      for (const event of roomEvents) {
+        if (
+          event.itemId === item._id &&
+          event.type === "withdrawn" &&
+          event.revisionId
+        ) {
+          withdrawalByRevision.set(event.revisionId, event.createdAt);
+        }
+      }
+      const currentWithdrawnAt = withdrawalByRevision.get(item.currentRevisionId);
       const status = covered
         ? "covered"
         : currentResponse?.kind === "current_yes"
           ? "awaiting-save"
           : currentResponse?.kind === "decline"
             ? "declined"
-            : "open";
+            : currentWithdrawnAt
+              ? "withdrawn"
+              : "open";
       const deferredRevision = item.deferred
         ? revisions.find((r) => r.revisionId === item.deferred?.revisionId)
         : undefined;
@@ -568,6 +586,15 @@ export const view = internalQuery({
               },
             }
           : {}),
+        ...(currentWithdrawnAt
+          ? {
+              withdrawn: {
+                revisionId: item.currentRevisionId,
+                revisionNumber: currentRevision.revisionNumber,
+                at: currentWithdrawnAt,
+              },
+            }
+          : {}),
         pendingStep: item.pendingStep,
         history: revisions.map((revision) => ({
           revisionId: revision.revisionId,
@@ -576,6 +603,9 @@ export const view = internalQuery({
           text: revision.text,
           source: revision.source,
           createdAt: revision.createdAt,
+          ...(withdrawalByRevision.has(revision.revisionId)
+            ? { withdrawnAt: withdrawalByRevision.get(revision.revisionId) }
+            : {}),
           responses: responses
             .filter((r) => r.revisionId === revision.revisionId)
             .sort((a, b) => a.createdAt - b.createdAt)
@@ -1011,6 +1041,9 @@ export const commitReply = internalMutation({
     if (role !== "volunteer") return fail("forbidden", "Only the volunteer can answer the question.");
     const messageError = validateMessage(args.message);
     if (messageError) return messageError;
+    if (args.responseKind === "correction" && !args.message?.trim()) {
+      return fail("invalid-message", "Add the correction to send, or choose a plain yes or no.", "message");
+    }
     const normalizedItem = ctx.db.normalizeId("items", args.itemId);
     const item = normalizedItem ? await ctx.db.get("items", normalizedItem) : null;
     if (!item || item.roomId !== room._id) return fail("item-not-found", "That shift is not in this roster.");
@@ -1079,6 +1112,16 @@ export const commitReply = internalMutation({
         pendingStep: "review-change",
         updatedAt: args.now,
       });
+    } else if (args.responseKind === "correction") {
+      await ctx.db.patch("items", item._id, {
+        deferred: undefined,
+        currentResponseId: undefined,
+        currentPlacementId: undefined,
+        activeRunId: args.runId,
+        runStatus: "success",
+        pendingStep: null,
+        updatedAt: args.now,
+      });
     } else {
       await ctx.db.patch("items", item._id, {
         deferred: undefined,
@@ -1098,12 +1141,23 @@ export const commitReply = internalMutation({
       version: checkpoint.version + 1,
       updatedAt: args.now,
     });
+    const releasesMatchingWait =
+      !isHistorical &&
+      !!room.wait &&
+      room.wait.itemId === item._id &&
+      room.wait.revisionId === item.currentRevisionId;
     await commitRoomChange(
       ctx,
       room,
-      {},
+      releasesMatchingWait ? { wait: undefined } : {},
       {
-        type: isHistorical ? "reply_historical" : args.responseKind === "current_yes" ? "reply_current_yes" : "reply_decline",
+        type: isHistorical
+          ? "reply_historical"
+          : args.responseKind === "correction"
+            ? "reply_correction"
+            : args.responseKind === "current_yes"
+              ? "reply_current_yes"
+              : "reply_decline",
         itemId: item._id,
         revisionId: args.responseRevisionId,
         revisionNumber: args.responseRevisionNumber,

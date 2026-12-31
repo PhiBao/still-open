@@ -418,6 +418,68 @@ async function main() {
     await d.volunteer.close().catch(() => undefined);
   }
 
+  // Sequence E: a current yes resolves the matching hold atomically, without a separate release.
+  const e = await startPair("wait-resolve");
+  try {
+    const proposed = await command(e.owner.request, e.locator, {
+      type: "propose", role: "organizer", slot: 0, label: "Desk", text: "Can you cover Tuesday morning?", source: "typed",
+    });
+    assert(proposed.ok, "wait-resolve: proposal failed");
+    const item = proposed.view.items[0];
+    const waited = await command(e.volunteer.request, e.locator, {
+      type: "wait", role: "volunteer", itemId: item.id, revisionId: item.currentRevisionId,
+    });
+    assert(waited.ok, "wait-resolve: wait failed");
+    const yes = await command(e.volunteer.request, e.locator, {
+      type: "reply", role: "volunteer", itemId: item.id, revisionId: item.currentRevisionId, kind: "current_yes",
+    });
+    assert(yes.ok, "wait-resolve: yes failed");
+    assert(!yes.view.wait, "wait-resolve: matching hold was not released by current yes");
+    const responseId = yes.view.items[0].currentResponse.id;
+    const saved = await command(e.owner.request, e.locator, {
+      type: "save", role: "organizer", itemId: item.id, revisionId: item.currentRevisionId, responseId,
+    });
+    assert(saved.ok, "wait-resolve: save after wait->yes failed");
+    const raw = inspect(e.locator);
+    checkRaw(raw, "wait-resolve-final");
+    assert(raw.room.wait === null, "wait-resolve: raw hold remained");
+    assert(raw.items[0].currentPlacementId && raw.items[0].currentResponseId, "wait-resolve: final coverage missing");
+    observations.sequences.waitResolve = { currentYesReleasedMatchingHold: true, saveCommitted: true };
+  } finally {
+    await e.owner.close().catch(() => undefined);
+    await e.volunteer.close().catch(() => undefined);
+  }
+
+  // Sequence F: a correction is recorded verbatim, leaves the row open and cannot be saved as a yes.
+  const f = await startPair("correction");
+  try {
+    const proposed = await command(f.owner.request, f.locator, {
+      type: "propose", role: "organizer", slot: 0, label: "Desk", text: "Can you cover Friday morning?", source: "typed",
+    });
+    assert(proposed.ok, "correction: proposal failed");
+    const item = proposed.view.items[0];
+    const correction = await command(f.volunteer.request, f.locator, {
+      type: "reply", role: "volunteer", itemId: item.id, revisionId: item.currentRevisionId,
+      kind: "correction", message: "Only if I can leave at 2:30.",
+    });
+    assert(correction.ok, "correction: correction reply failed");
+    assert(correction.view.items[0].status === "open" && !correction.view.items[0].currentResponse, "correction: row was not left open");
+    const raw = inspect(f.locator);
+    checkRaw(raw, "correction-final");
+    const rawItem = raw.items[0];
+    assert(!rawItem.currentResponseId && !rawItem.currentPlacementId, "correction: coverage was silently created");
+    assert(raw.responses.some((response) => response.kind === "correction" && response.message === "Only if I can leave at 2:30."), "correction: message was not stored verbatim");
+    const badSave = await command(f.owner.request, f.locator, {
+      type: "save", role: "organizer", itemId: item.id, revisionId: item.currentRevisionId,
+      responseId: raw.responses[0].id,
+    });
+    assert(!badSave.ok, "correction: save succeeded without a current yes");
+    observations.sequences.correction = { rowLeftOpen: true, messagePreserved: true, saveRefused: true };
+  } finally {
+    await f.owner.close().catch(() => undefined);
+    await f.volunteer.close().catch(() => undefined);
+  }
+
   observations.checks = {
     mainChangeAndCorrection: true,
     unchangedControlPreserved: true,
@@ -428,6 +490,8 @@ async function main() {
     lostResponseRetryDeduplicated: true,
     editAfterPlacementClearedCoverage: true,
     overlappingSaveAndEditLeftNewRevisionUncovered: true,
+    waitResolvedByCurrentYes: true,
+    correctionLeftOpenAndUnsaveable: true,
     rawReferencesAndEventOrderVerified: true,
   };
   passed = Object.values(observations.checks).every(Boolean);

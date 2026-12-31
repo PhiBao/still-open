@@ -596,7 +596,8 @@ textarea.text-input {
   color: var(--teal-ink);
 }
 
-.status-declined {
+.status-declined,
+.status-withdrawn {
   background: var(--danger-tint);
   border-color: #d69a91;
   color: var(--danger);
@@ -617,13 +618,119 @@ textarea.text-input {
   color: var(--muted);
 }
 
-.wait-note {
+.wait-note,
+.wait-panel {
   max-width: 64ch;
   margin: 0 0 14px;
   padding: 12px 14px;
   border-left: 4px solid var(--amber-ink);
   background: var(--amber);
   color: #4e2a00;
+}
+
+.wait-panel p {
+  margin-bottom: 8px;
+}
+
+.change-review {
+  margin: 16px 0 18px;
+  padding: 18px 20px;
+  border: 2px solid var(--amber-ink);
+  background: var(--amber);
+  color: #4e2a00;
+}
+
+.change-review h4 {
+  margin-bottom: 6px;
+  color: #4e2a00;
+}
+
+.change-review .revision-role {
+  color: #4e2a00;
+}
+
+.change-review .button {
+  margin-top: 12px;
+}
+
+.change-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 12px 0 4px;
+  border: 1px solid #c99a45;
+  background: var(--surface);
+}
+
+.change-version {
+  padding: 12px 14px;
+  color: var(--ink);
+}
+
+.change-version + .change-version {
+  border-left: 1px solid #c99a45;
+}
+
+.change-version strong {
+  display: block;
+  margin-top: 4px;
+}
+
+.change-version p {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.yes-choice {
+  margin: 14px 0 4px;
+  padding: 16px 18px;
+  border: 2px solid var(--amber-ink);
+  background: var(--amber);
+  color: #4e2a00;
+}
+
+.yes-choice h4 {
+  color: #4e2a00;
+  margin-bottom: 6px;
+}
+
+.yes-choice blockquote {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--amber-ink);
+  background: var(--surface);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.withdrawal-record {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border-left: 4px solid var(--danger);
+  background: var(--danger-tint);
+  color: #6f1e18;
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+
+.placement-record.is-past {
+  background: var(--paper);
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.placement-record.is-past strong {
+  text-decoration: none;
+}
+
+.revision-label {
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .answer-receipt {
@@ -900,6 +1007,15 @@ textarea.text-input {
   .example-request + .example-request {
     border-left: 0;
     border-top: 1px solid var(--rule);
+  }
+
+  .change-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .change-version + .change-version {
+    border-left: 0;
+    border-top: 1px solid #c99a45;
   }
 
   .invite-panel,

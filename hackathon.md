@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Deepgram Nova-3 is wired for optional checked speech; voice is disabled in the current deployment and has not been called yet.
 - **Started:** 2026-12-30T21:43:41Z
-- **Last updated:** 2026-12-31T02:42:00Z
+- **Last updated:** 2026-12-31T02:44:00Z
 
 ## Partner evidence
 
@@ -34,3 +34,4 @@
 - **2026-12-30T23:19:00Z** — Added bounded hourly cleanup for expired exercises and sessions (`convex/cleanup.ts`, `convex/crons.ts`). Hosted checks passed for the scripted two-profile walkthrough, automated serious/critical WCAG A/AA scan on home and practice states at desktop/mobile widths, no horizontal overflow at 390 px or 320 px, and end-and-erase removing access to the return path (`tests/journey.spec.ts`, `tests/reading.spec.ts`, `tests/lifetime.spec.ts`).
 - **2026-12-31T00:15:00Z** — Implemented Gate 2.5 fixes P0.1, P0.2, P0.3, P1.5, P1.6 and P2.7: changed-question review gate; atomic matching-hold resolution with persistent release; explicit correction/whole-shift choice for notes; visible withdrawal with past-save marking and re-ask; erase propagation and draft expiry/cleanup; same-browser return link. Hosted dev checks passed for all ten improvement scenarios plus the existing access, journey, privacy, speech-fallback, reading/axe and lifetime checks; independent verifier passed with wait-resolved and correction-left-open sequences (`tests/improvements.spec.ts`, `scripts/verify-roster.mjs`).
 - **2026-12-31T02:22:00Z** — Refocused the public README, home example and proof record on the verified technical behavior and scripted checks.
+- **2026-12-31T02:42:00Z** — Refreshed the sanitized proof record at `c1f1b9f` after the blind review. Independent verifier passed 12 checks on the hosted dev deployment, including deliberate revision mismatch, stale-save refusal, fresh acceptance, wait resolution and correction-left-open; UI suite passed 10 review-improvement checks at `c929b7c` (`proof/changed-shift.json`, `scripts/verify-roster.mjs`, `tests/improvements.spec.ts`).

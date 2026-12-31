@@ -30,6 +30,26 @@ Still Open protects one small part of that problem: the shared decision record. 
 
 The working hypothesis comes from [CommunicationFIRST’s AAC-authored meeting guidance](https://communicationfirst.org/best-practices-for-online-meetings/) and the prior [COMPA](https://cs.cmu.edu/~jbigham/pubs/pdfs/2024/compa.pdf) prototype. COMPA already links delayed replies to speech; Still Open focuses on what happens when the decision changes after the reply was composed.
 
+## How revisions stay separate
+
+![State diagram of one shift across request 1 on Friday, request 2 on Saturday, and request 3 on Friday. An earlier-only yes stays on request 1; a correction leaves request 2 open; only a fresh yes on request 3 can become covered.](docs/revision-flow.png)
+
+The diagram is the rule the app enforces. A changed label or wording creates a new request, even when the words later return to Friday. An earlier-only yes stays under its original request. A correction leaves the current request open. Only a fresh yes for the current request can be saved as covered. Declining or withdrawing leaves the row unfilled, and a re-ask creates another request. The server checks the exact request, reply and placement before committing a save; stale confirmations are refused.
+
+[Diagram source](docs/revision-flow.html) · [SVG](docs/revision-flow.svg)
+
+## Live screens
+
+The changed-question gate shows both versions together and removes the old answer controls until the volunteer deliberately reviews request 2.
+
+![Changed-question gate showing request 1 on Friday beside request 2 on Saturday, with a deliberate review button.](docs/screenshots/changed-question.png)
+
+After the correction and a fresh yes, the history keeps each request and its outcome separate.
+
+![History showing an earlier yes for request 1, a correction on request 2, and a saved yes for request 3.](docs/screenshots/history.png)
+
+More screens: [home](docs/screenshots/home.png) · [correction choice](docs/screenshots/correction-choice.png) · [covered](docs/screenshots/covered.png)
+
 ## Current features
 
 - One private shared exercise with an organizer and one volunteer seat

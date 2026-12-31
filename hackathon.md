@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Deepgram Nova-3 is wired for optional checked speech; voice is disabled in the current deployment and has not been called yet.
 - **Started:** 2026-12-30T21:43:41Z
-- **Last updated:** 2026-12-31T02:44:00Z
+- **Last updated:** 2026-12-31T03:00:00Z
 
 ## Partner evidence
 
@@ -36,3 +36,4 @@
 - **2026-12-31T02:22:00Z** — Refocused the public README, home example and proof record on the verified technical behavior and scripted checks.
 - **2026-12-31T02:42:00Z** — Refreshed the sanitized proof record at `c1f1b9f` after the blind review. Independent verifier passed 12 checks on the hosted dev deployment, including deliberate revision mismatch, stale-save refusal, fresh acceptance, wait resolution and correction-left-open; UI suite passed 10 review-improvement checks at `c929b7c` (`proof/changed-shift.json`, `scripts/verify-roster.mjs`, `tests/improvements.spec.ts`).
 - **2026-12-31T02:44:00Z** — Generated a 128-second 1920×1080 narrated product demo with burned subtitles and scripted live-app walkthrough (`open-video-demo/videos/still-open`, QA PASS); local deliverable copied to the private build folder, not uploaded to a video host.
+- **2026-12-31T03:00:00Z** — Added a Diagram Design request-revision state machine and five live-app screenshots to the README (`docs/revision-flow.html`, `.svg`, `.png`; `docs/screenshots/*.png`). The diagram shows earlier-only yes, correction-left-open, identical-wording new request, fresh yes, covered and unfilled outcomes.

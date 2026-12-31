@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="revision-flow-title revision-flow-desc" id="revision-flow-root">
+        <title id="revision-flow-title">One shift, three request identities</title>
+        <desc id="revision-flow-desc">A shift moves from Friday request 1 to Saturday request 2 to Friday request 3. An earlier-only yes stays on request 1, a correction leaves request 2 open, and only a fresh yes on request 3 can become covered.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #revision-flow-root { --color-paper: #faf8f1;
+      --color-ink: #142f30;
+      --color-muted: #425957;
+      --color-soft: #5e726f;
+      --color-accent: #075c55;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #revision-flow-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #revision-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      #revision-flow-root .diagram-container { overflow-x: visible; }</style>
+          <marker id="revision-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#425957"/></marker>
+          <marker id="revision-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#075c55"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#faf8f1"/>
+
+        <!-- Transitions: drawn before states -->
+        <line x1="232" y1="138" x2="280" y2="138" stroke="#425957" stroke-width="1.2" marker-end="url(#revision-flow-arrow)"/>
+        <path d="M 316 180 V 312 H 144 V 360" fill="none" stroke="#425957" stroke-width="1.2" marker-end="url(#revision-flow-arrow)"/>
+        <line x1="368" y1="180" x2="368" y2="360" stroke="#425957" stroke-width="1.2" marker-end="url(#revision-flow-arrow)"/>
+        <path d="M 456 402 H 480 V 322 H 560 V 180" fill="none" stroke="#425957" stroke-width="1.2" marker-end="url(#revision-flow-arrow)"/>
+        <line x1="680" y1="138" x2="728" y2="138" stroke="#425957" stroke-width="1.2" marker-end="url(#revision-flow-arrow)"/>
+        <line x1="816" y1="180" x2="816" y2="360" stroke="#075c55" stroke-width="1.4" marker-end="url(#revision-flow-arrow-accent)"/>
+        <line x1="640" y1="180" x2="640" y2="360" stroke="#425957" stroke-width="1.2" marker-end="url(#revision-flow-arrow)"/>
+
+        <!-- Arrow labels: opaque paper masks with visible gaps -->
+        <rect x="236" y="112" width="40" height="14" rx="2" fill="#faf8f1"/>
+        <text x="256" y="123" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EDIT</text>
+
+        <rect x="188" y="292" width="84" height="14" rx="2" fill="#faf8f1"/>
+        <text x="230" y="303" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">EARLIER YES</text>
+
+        <rect x="380" y="260" width="68" height="14" rx="2" fill="#faf8f1"/>
+        <text x="414" y="271" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CORRECTION</text>
+
+        <rect x="484" y="300" width="72" height="14" rx="2" fill="#faf8f1"/>
+        <text x="520" y="311" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">OFFER NEW</text>
+
+        <rect x="684" y="112" width="40" height="14" rx="2" fill="#faf8f1"/>
+        <text x="704" y="123" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">REVIEW</text>
+
+        <rect x="828" y="260" width="36" height="14" rx="2" fill="#faf8f1"/>
+        <text x="846" y="271" fill="#075c55" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SAVE</text>
+
+        <rect x="652" y="260" width="52" height="14" rx="2" fill="#faf8f1"/>
+        <text x="678" y="271" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">DECLINE</text>
+
+        <!-- Request states -->
+        <rect x="56" y="96" width="176" height="84" rx="8" fill="#ffffff" stroke="#142f30" stroke-width="1"/>
+        <text x="144" y="132" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Request 1 · Friday</text>
+        <text x="144" y="150" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">open · exact wording</text>
+
+        <rect x="280" y="96" width="176" height="84" rx="8" fill="#ffffff" stroke="#142f30" stroke-width="1"/>
+        <text x="368" y="132" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Request 2 · Saturday</text>
+        <text x="368" y="150" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">changed wording</text>
+
+        <rect x="504" y="96" width="176" height="84" rx="8" fill="#ffffff" stroke="#142f30" stroke-width="1"/>
+        <text x="592" y="132" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Request 3 · Friday</text>
+        <text x="592" y="150" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">same words · new ID</text>
+
+        <!-- Supporting states -->
+        <rect x="56" y="360" width="176" height="84" rx="8" fill="#faf8f1" stroke="#5e726f" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="144" y="394" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Earlier yes</text>
+        <text x="144" y="411" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">request 1 only</text>
+        <text x="144" y="425" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">cannot cover 2 or 3</text>
+
+        <rect x="280" y="360" width="176" height="84" rx="8" fill="#faf8f1" stroke="#5e726f" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="368" y="394" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Correction</text>
+        <text x="368" y="411" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">request 2 stays open</text>
+        <text x="368" y="425" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">not treated as a yes</text>
+
+        <rect x="728" y="96" width="176" height="84" rx="8" fill="#faf8f1" stroke="#5e726f" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="816" y="132" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Fresh yes</text>
+        <text x="816" y="150" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">request 3 only</text>
+
+        <!-- Terminal outcomes -->
+        <rect x="504" y="360" width="176" height="84" rx="8" fill="#faf8f1" stroke="#425957" stroke-width="1"/>
+        <text x="592" y="394" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Unfilled</text>
+        <text x="592" y="411" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">decline / withdraw</text>
+        <text x="592" y="425" fill="#425957" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">re-ask = new request</text>
+
+        <rect x="728" y="360" width="176" height="84" rx="8" fill="#075c55" fill-opacity="0.08" stroke="#075c55" stroke-width="1.4"/>
+        <text x="816" y="394" fill="#142f30" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Covered</text>
+        <text x="816" y="411" fill="#075c55" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">fresh yes + saved</text>
+
+        <!-- Legend strip -->
+        <rect x="56" y="516" width="14" height="14" rx="3" fill="#ffffff" stroke="#142f30" stroke-width="1"/>
+        <text x="78" y="527" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REQUEST STATE</text>
+
+        <rect x="200" y="516" width="14" height="14" rx="3" fill="#faf8f1" stroke="#5e726f" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="222" y="527" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">SUPPORTING STATE</text>
+
+        <rect x="380" y="516" width="14" height="14" rx="3" fill="#075c55" fill-opacity="0.08" stroke="#075c55" stroke-width="1"/>
+        <text x="402" y="527" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">SAVED (FOCAL)</text>
+
+        <rect x="536" y="516" width="14" height="14" rx="3" fill="#faf8f1" stroke="#425957" stroke-width="1"/>
+        <text x="558" y="527" fill="#425957" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">UNFILLED OUTCOME</text>
+      </svg>

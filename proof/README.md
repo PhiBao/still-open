@@ -1,6 +1,6 @@
 # Public proof record
 
-`changed-shift.json` is an allowlisted, sanitized summary of the independent synthetic verifier's main sequence on the hosted development deployment at revision `c67f860`.
+`changed-shift.json` is an allowlisted, sanitized summary of the independent scripted verifier's main sequence on the hosted development deployment at revision `c1f1b9f` (observed 2026-12-31 02:27 UTC).
 
 - **Who ran it:** the automated verifier in `scripts/verify-roster.mjs`, using two separately persisted browser profiles.
 - **What it is:** a scripted walkthrough of the real app boundary, including real Mastra/Convex workflow resumes and raw read-only inspection.

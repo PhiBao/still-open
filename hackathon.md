@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Deepgram Nova-3 is wired for optional checked speech; voice is disabled in the current deployment and has not been called yet.
 - **Started:** 2026-12-30T21:43:41Z
-- **Last updated:** 2026-12-31T02:22:00Z
+- **Last updated:** 2026-12-31T02:42:00Z
 
 ## Partner evidence
 
